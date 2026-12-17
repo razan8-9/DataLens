@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataLens — CSV data explorer &amp; insights</title>
+  <meta name="description" content="Drop in a CSV and get summary statistics, charts, anomaly detection and a simple trend forecast. Pure JavaScript, no build step, runs entirely in your browser." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>🔎 DataLens</h1>
+      <p class="tagline">CSV data explorer &amp; insights — stats, charts, anomalies, forecast. Everything runs locally in your browser; your file never leaves the page.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="load-heading">
+      <h2 id="load-heading">1 · Load data</h2>
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button"
+           aria-label="Drop a CSV file here, or activate to choose a file">
+        <p><strong>Drag &amp; drop a CSV file here</strong> or click to choose one</p>
+        <p class="muted">Comma, semicolon, tab or pipe delimited · quoted fields supported</p>
+        <input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv" hidden />
+      </div>
+      <div class="row wrap">
+        <button id="sample-btn" type="button">Load built-in sample dataset</button>
+        <button id="paste-toggle" type="button" class="secondary" aria-expanded="false">Paste CSV instead</button>
+        <span id="dataset-info" class="muted" role="status"></span>
+      </div>
+      <div id="paste-box" hidden>
+        <label for="paste-input">Paste CSV text</label>
+        <textarea id="paste-input" rows="6" spellcheck="false"
+          placeholder="name,score,date&#10;Ada,42,2024-01-15&#10;Grace,37,2024-02-01"></textarea>
+        <button id="paste-load" type="button">Parse pasted CSV</button>
+      </div>
+      <p id="parse-warnings" class="warnings" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="stats-heading">
+      <h2 id="stats-heading">2 · Column summary</h2>
+      <div class="table-scroll">
+        <table id="stats-table">
+          <thead>
+            <tr>
+              <th>Column</th><th>Type</th><th>Count</th><th>Missing</th><th>Unique</th>
+              <th>Mean</th><th>Median</th><th>Std</th><th>Min</th><th>Max</th><th>Top values</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">3 · Chart</h2>
+      <div class="controls">
+        <label>Chart type
+          <select id="chart-type">
+            <option value="bar">Bar (sum by category)</option>
+            <option value="line">Line (series)</option>
+            <option value="scatter">Scatter</option>
+            <option value="histogram">Histogram</option>
+          </select>
+        </label>
+        <label>X / category
+          <select id="chart-x"></select>
+        </label>
+        <label>Y / value
+          <select id="chart-y"></select>
+        </label>
+      </div>
+      <canvas id="chart" height="360" aria-label="Data chart"></canvas>
+      <p class="muted" id="chart-note"></p>
+    </section>
+
+    <section class="card" aria-labelledby="anomaly-heading">
+      <h2 id="anomaly-heading">4 · Anomalies</h2>
+      <div class="controls">
+        <label>Method
+          <select id="anomaly-method">
+            <option value="iqr">IQR fences (Tukey, 1.5×IQR)</option>
+            <option value="zscore">Z-score (&gt; 3σ)</option>
+          </select>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="anomalies-only" /> Show only flagged rows in table
+        </label>
+      </div>
+      <div id="anomaly-results" role="status"></div>
+    </section>
+
+    <section class="card" aria-labelledby="forecast-heading">
+      <h2 id="forecast-heading">5 · Trend forecast <span class="badge">simple linear model</span></h2>
+      <p class="muted">
+        Ordinary least-squares straight line over the row order, projected forward.
+        R² tells you how well a straight line fits at all — treat low-R² projections
+        as illustrative only. Seasonality is not modeled.
+      </p>
+      <div class="controls">
+        <label>Numeric column
+          <select id="forecast-column"></select>
+        </label>
+        <label>Steps ahead
+          <input type="number" id="forecast-steps" value="6" min="1" max="36" />
+        </label>
+      </div>
+      <canvas id="forecast-chart" height="300" aria-label="Forecast chart"></canvas>
+      <div id="forecast-results" role="status"></div>
+    </section>
+
+    <section class="card" aria-labelledby="table-heading">
+      <h2 id="table-heading">6 · Data table</h2>
+      <div class="controls">
+        <label>Search all columns
+          <input type="search" id="table-search" placeholder="Type to filter…" />
+        </label>
+        <label>Filter column
+          <select id="filter-column"></select>
+        </label>
+        <label>Contains
+          <input type="text" id="filter-value" placeholder="value…" />
+        </label>
+        <label>Rows per page
+          <select id="page-size">
+            <option>10</option>
+            <option selected>25</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted">Click a column header to sort. <span class="swatch"></span> = row contains an outlier value.</p>
+      <div class="table-scroll">
+        <table id="data-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button id="page-prev" type="button" class="secondary">← Previous</button>
+        <span id="page-info" class="muted" role="status"></span>
+        <button id="page-next" type="button" class="secondary">Next →</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="export-heading">
+      <h2 id="export-heading">7 · Export</h2>
+      <div class="row wrap">
+        <button id="export-csv" type="button">Download cleaned CSV</button>
+        <button id="export-csv-no-outliers" type="button" class="secondary">Cleaned CSV without outlier rows</button>
+        <button id="export-report" type="button" class="secondary">Download insights report (.md)</button>
+      </div>
+      <p class="muted">Cleaned CSV: canonical typed values (ISO dates, plain numbers), missing as empty, empty rows dropped.</p>
+    </section>
+  </main>
+
+  <footer class="muted">
+    DataLens · pure JavaScript, no dependencies, no build step ·
+    parser / stats / anomaly / forecast / charts are separate modules with Node unit tests.
+  </footer>
+
+  <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

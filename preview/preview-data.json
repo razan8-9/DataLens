@@ -1,0 +1,128 @@
+{
+  "rows": 216,
+  "columns": [
+    "month:date",
+    "region:string",
+    "product:string",
+    "units:number",
+    "revenue:number",
+    "discount_pct:number",
+    "on_promotion:boolean"
+  ],
+  "totalRevenue": 8161991,
+  "monthly": [
+    {
+      "label": "2024-01",
+      "value": 320134
+    },
+    {
+      "label": "2024-02",
+      "value": 360484
+    },
+    {
+      "label": "2024-03",
+      "value": 423210
+    },
+    {
+      "label": "2024-04",
+      "value": 453419
+    },
+    {
+      "label": "2024-05",
+      "value": 477329
+    },
+    {
+      "label": "2024-06",
+      "value": 467024
+    },
+    {
+      "label": "2024-07",
+      "value": 454914
+    },
+    {
+      "label": "2024-08",
+      "value": 415877
+    },
+    {
+      "label": "2024-09",
+      "value": 379824
+    },
+    {
+      "label": "2024-10",
+      "value": 529686
+    },
+    {
+      "label": "2024-11",
+      "value": 331618
+    },
+    {
+      "label": "2024-12",
+      "value": 356698
+    },
+    {
+      "label": "2025-01",
+      "value": 390824
+    },
+    {
+      "label": "2025-02",
+      "value": 437959
+    },
+    {
+      "label": "2025-03",
+      "value": 669785
+    },
+    {
+      "label": "2025-04",
+      "value": 545056
+    },
+    {
+      "label": "2025-05",
+      "value": 570275
+    },
+    {
+      "label": "2025-06",
+      "value": 577875
+    }
+  ],
+  "byRegion": [
+    {
+      "label": "Center",
+      "value": 2743642,
+      "count": 54
+    },
+    {
+      "label": "North",
+      "value": 2043239,
+      "count": 54
+    },
+    {
+      "label": "Haifa Bay",
+      "value": 1777635,
+      "count": 54
+    },
+    {
+      "label": "South",
+      "value": 1597475,
+      "count": 54
+    }
+  ],
+  "forecast": [
+    551589,
+    561920,
+    572251,
+    582582,
+    592913,
+    603244
+  ],
+  "forecastR2": 0.337,
+  "anomalyCount": 9,
+  "anomalyRows": 8,
+  "revenueStats": {
+    "mean": 37787,
+    "median": 34183,
+    "std": 20285,
+    "min": 18313,
+    "max": 230681
+  },
+  "discountMissing": 4
+}

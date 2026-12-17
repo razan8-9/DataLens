@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+# Raster preview renders are generated locally (see scripts/);
+# the committable preview is preview/app-preview.svg
+preview/*.png
+preview/*.gif
